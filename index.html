@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verificador de Promoción - EPET N°8</title>
+    <style>
+        :root {
+            --dark-bg: #1a1a1a;
+            --dark-card: #242424;
+            --text-primary: #f0f0f0;
+            --text-secondary: #a0a0a0;
+            --accent-color: #007bff;
+            --accent-hover: #0056b3;
+            --btn-secondary-bg: transparent;
+            --btn-secondary-border: #555;
+            --btn-secondary-text: #ccc;
+            --success-bg: #1e4620;
+            --success-text: #a7d7a9;
+            --failure-bg: #5a1d1d;
+            --failure-text: #f5b5b5;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--text-primary);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh; /* Para centrado vertical perfecto */
+            box-sizing: border-box; /* Asegura que el padding no afecte el tamaño total */
+        }
+        .container {
+            background-color: var(--dark-card);
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+            padding: 24px;
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
+        h1, h2 {
+            color: var(--text-primary);
+            border-bottom: 1px solid var(--btn-secondary-border);
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+        p {
+            color: var(--text-secondary);
+        }
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+        .button {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.1s;
+        }
+        .button:hover {
+            background-color: var(--accent-hover);
+        }
+        .button:active {
+            transform: scale(0.98);
+        }
+        .button.secondary {
+            background-color: var(--btn-secondary-bg);
+            border: 1px solid var(--btn-secondary-border);
+            color: var(--btn-secondary-text);
+        }
+        .button.secondary:hover {
+            background-color: var(--btn-secondary-border);
+            color: var(--text-primary);
+        }
+        .year-section {
+            display: none;
+            margin-top: 20px;
+            text-align: left;
+        }
+        .area-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+            justify-content: center;
+        }
+        .area-button {
+            flex-grow: 1;
+            background-color: #333;
+            color: #ddd;
+            border: 1px solid #555;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            text-align: center;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+        .area-button.selected {
+            background-color: var(--accent-color);
+            border-color: var(--accent-hover);
+            color: white;
+            font-weight: bold;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1.1em;
+            text-align: center;
+        }
+        .result.success {
+            background-color: var(--success-bg);
+            color: var(--success-text);
+        }
+        .result.failure {
+            background-color: var(--failure-bg);
+            color: var(--failure-text);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div id="selection-screen">
+            <h1>Verificador de Promoción</h1>
+            <p>EPET N°8 - Basado en Res. 1278/24</p>
+            <div class="button-group">
+                <button class="button" onclick="showSection('first-to-second')">Pasa de 1ro a 2do</button>
+                <button class="button" onclick="showSection('second-to-third')">Pasa de 2do a 3ro</button>
+                <button class="button" onclick="showSection('third-to-fourth')">Pasa de 3ro a 4to</button>
+            </div>
+        </div>
+
+        <div id="first-to-second" class="year-section">
+            <h2>Promoción de 1ro a 2do Año</h2>
+            <p>Selecciona las áreas de 2 o más materias que tengas <strong>APROBADAS</strong>. Necesitas al menos una.</p>
+            <div id="areas-1" class="area-buttons">
+                <button class="area-button">Matemática e Informática</button>
+                <button class="area-button">Lenguajes y Prod. Cultural</button>
+                <button class="area-button">Ciencias Naturales</button>
+                <button class="area-button">Ciencias Sociales, Pol. y Econ.</button>
+                <button class="area-button">Tecnologías</button>
+            </div>
+            <div id="result-1" class="result" style="display:none;"></div>
+            <div class="button-group" style="margin-top: 20px;">
+                <button class="button" onclick="checkFirstYear()">Verificar</button>
+                <button class="button secondary" onclick="resetFirstYear()">Verificar de Nuevo</button>
+                <button class="button secondary" onclick="showSection('selection-screen')">Volver al Menú</button>
+            </div>
+        </div>
+
+        <div id="second-to-third" class="year-section">
+            <h2>Promoción de 2do a 3ro Año</h2>
+            <p>Selecciona las áreas que el estudiante tiene <strong>"En Proceso"</strong> (pendientes).</p>
+            <div id="areas-2" class="area-buttons">
+                <button class="area-button" data-type="multi">Matemática e Informática</button>
+                <button class="area-button" data-type="multi">Lenguajes y Prod. Cultural</button>
+                <button class="area-button" data-type="multi">Ciencias Naturales</button>
+                <button class="area-button" data-type="multi">Ciencias Sociales</button>
+                <button class="area-button" data-type="multi">Tecnologías</button>
+                <button class="area-button" data-type="single">Educación Física (EFI)</button>
+                <button class="area-button" data-type="inter">Inter-área (ESI)</button>
+            </div>
+            <div id="result-2" class="result" style="display:none;"></div>
+            <div class="button-group" style="margin-top: 20px;">
+                <button class="button" onclick="checkSecondYear()">Verificar</button>
+                <button class="button secondary" onclick="resetSecondYear()">Verificar de Nuevo</button>
+                <button class="button secondary" onclick="showSection('selection-screen')">Volver al Menú</button>
+            </div>
+        </div>
+        
+        <div id="third-to-fourth" class="year-section">
+            <h2>Promoción de 3ro a 4to Año</h2>
+            <p>1. ¿Tiene <strong>TODAS</strong> las áreas del Ciclo Básico (1ro y 2do) aprobadas?</p>
+            <div class="area-buttons" id="basic-cycle-status">
+                 <button class="area-button" data-value="si">Sí</button>
+                 <button class="area-button" data-value="no">No</button>
+            </div>
+            <p style="margin-top: 20px;">2. ¿Cuántas áreas de 3er Año tiene <strong>"en proceso"</strong>?</p>
+            <div class="area-buttons" id="third-year-status">
+                 <button class="area-button" data-value="0">Ninguna (0)</button>
+                 <button class="area-button" data-value="1">Una (1)</button>
+                 <button class="area-button" data-value="2">Dos (2) o más</button>
+            </div>
+            <div id="result-3" class="result" style="display:none;"></div>
+             <div class="button-group" style="margin-top: 20px;">
+                <button class="button" onclick="checkThirdYear()">Verificar</button>
+                <button class="button secondary" onclick="resetThirdYear()">Verificar de Nuevo</button>
+                <button class="button secondary" onclick="showSection('selection-screen')">Volver al Menú</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Configura los botones que actúan como radio-buttons (solo uno puede ser seleccionado)
+            const radioGroups = ['basic-cycle-status', 'third-year-status'];
+            radioGroups.forEach(groupId => {
+                const buttons = document.querySelectorAll(`#${groupId} .area-button`);
+                buttons.forEach(button => {
+                    button.addEventListener('click', () => {
+                        buttons.forEach(btn => btn.classList.remove('selected'));
+                        button.classList.add('selected');
+                    });
+                });
+            });
+
+            // Configura los botones que actúan como checkboxes (múltiples pueden ser seleccionados)
+            const checkboxGroups = ['areas-1', 'areas-2'];
+            checkboxGroups.forEach(groupId => {
+                const buttons = document.querySelectorAll(`#${groupId} .area-button`);
+                buttons.forEach(button => {
+                    button.addEventListener('click', () => {
+                        button.classList.toggle('selected');
+                    });
+                });
+            });
+        });
+
+        function showSection(sectionId) {
+            document.querySelectorAll('.year-section, #selection-screen').forEach(el => el.style.display = 'none');
+            document.getElementById(sectionId).style.display = 'block';
+            // Resetea el estado cuando se muestra una sección
+            if(sectionId === 'first-to-second') resetFirstYear();
+            if(sectionId === 'second-to-third') resetSecondYear();
+            if(sectionId === 'third-to-fourth') resetThirdYear();
+        }
+
+        function resetFirstYear() {
+            document.querySelectorAll('#areas-1 .area-button').forEach(btn => btn.classList.remove('selected'));
+            document.getElementById('result-1').style.display = 'none';
+        }
+
+        function checkFirstYear() {
+            const selectedCount = document.querySelectorAll('#areas-1 .area-button.selected').length;
+            const resultDiv = document.getElementById('result-1');
+            
+            if (selectedCount >= 1) {
+                resultDiv.innerHTML = '✅ <strong>¡PROMOCIONA!</strong><br>Cumple con el requisito de tener al menos un área aprobada.';
+                resultDiv.className = 'result success';
+            } else {
+                resultDiv.innerHTML = '❌ <strong>NO PROMOCIONA.</strong><br>Debe aprobar al menos una de las áreas listadas.';
+                resultDiv.className = 'result failure';
+            }
+            resultDiv.style.display = 'block';
+        }
+
+        function resetSecondYear() {
+            document.querySelectorAll('#areas-2 .area-button').forEach(btn => btn.classList.remove('selected'));
+            document.getElementById('result-2').style.display = 'none';
+        }
+
+        function checkSecondYear() {
+            const multiAreasInProcess = document.querySelectorAll('#areas-2 .area-button[data-type="multi"].selected').length;
+            const efiInProcess = !!document.querySelector('#areas-2 .area-button[data-type="single"].selected');
+            const esiInProcess = !!document.querySelector('#areas-2 .area-button[data-type="inter"].selected');
+            const resultDiv = document.getElementById('result-2');
+
+            let promotes = false;
+            
+            if (multiAreasInProcess === 0 && !efiInProcess && !esiInProcess) promotes = true;
+            if (multiAreasInProcess === 0 && efiInProcess && !esiInProcess) promotes = true;
+            if (multiAreasInProcess === 1 && !efiInProcess && !esiInProcess) promotes = true;
+            if (multiAreasInProcess === 1 && efiInProcess && !esiInProcess) promotes = true;
+            if (multiAreasInProcess === 0 && efiInProcess && esiInProcess) promotes = true;
+            if (multiAreasInProcess === 1 && !efiInProcess && esiInProcess) promotes = true;
+            
+            if (promotes) {
+                resultDiv.innerHTML = '✅ <strong>¡PROMOCIONA!</strong><br>La combinación de áreas en proceso está permitida.';
+                resultDiv.className = 'result success';
+            } else {
+                resultDiv.innerHTML = '❌ <strong>NO PROMOCIONA.</strong><br>La combinación de áreas en proceso excede lo permitido.';
+                resultDiv.className = 'result failure';
+            }
+            resultDiv.style.display = 'block';
+        }
+        
+        function resetThirdYear() {
+             document.querySelectorAll('#basic-cycle-status .area-button, #third-year-status .area-button').forEach(btn => btn.classList.remove('selected'));
+             document.getElementById('result-3').style.display = 'none';
+        }
+
+        function checkThirdYear() {
+            const basicCycleBtn = document.querySelector('#basic-cycle-status .area-button.selected');
+            const thirdYearBtn = document.querySelector('#third-year-status .area-button.selected');
+            const resultDiv = document.getElementById('result-3');
+            
+            if (!basicCycleBtn || !thirdYearBtn) {
+                resultDiv.innerHTML = 'Por favor, responde a ambas preguntas.';
+                resultDiv.className = 'result failure';
+                resultDiv.style.display = 'block';
+                return;
+            }
+
+            const basicCycleOk = basicCycleBtn.dataset.value === 'si';
+            const thirdYearPending = thirdYearBtn.dataset.value;
+
+            if (!basicCycleOk) {
+                resultDiv.innerHTML = '❌ <strong>NO PROMOCIONA.</strong><br>Es requisito tener el Ciclo Básico aprobado.';
+                resultDiv.className = 'result failure';
+            } else if (thirdYearPending === '0' || thirdYearPending === '1') {
+                resultDiv.innerHTML = '✅ <strong>¡PROMOCIONA!</strong><br>Cumple las condiciones para pasar a 4to año.';
+                resultDiv.className = 'result success';
+            } else {
+                resultDiv.innerHTML = '❌ <strong>NO PROMOCIONA.</strong><br>Supera el máximo de un área en proceso para 3er año.';
+                resultDiv.className = 'result failure';
+            }
+            resultDiv.style.display = 'block';
+        }
+    </script>
+
+</body>
+</html>
